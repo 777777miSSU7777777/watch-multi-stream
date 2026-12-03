@@ -48,6 +48,30 @@ export function ChevronUpIcon({ className }) {
   )
 }
 
+export function ExpandIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <path d="M9 4H4v5M15 4h5v5M20 15v5h-5M4 15v5h5" />
+    </Icon>
+  )
+}
+
+export function CollapseIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <path d="M10 4v6H4M14 4v6h6M10 20v-6H4M14 20v-6h6" />
+    </Icon>
+  )
+}
+
+export function CloseIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <path d="m6 6 12 12M18 6 6 18" />
+    </Icon>
+  )
+}
+
 export function GripIcon({ className }) {
   return (
     <Icon className={className} viewBox="0 0 24 24" fill="currentColor">

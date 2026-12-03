@@ -93,6 +93,10 @@ const messages = {
     'card.connecting': 'Подключаем плеер',
     'card.playerTitle': 'Стрим {channel} на {platform}',
     'card.drag': 'Перетащить {channel}, чтобы изменить порядок',
+    'card.theaterEnter': 'Открыть в театральном режиме',
+    'card.theaterExit': 'Выйти из театрального режима (Esc)',
+    'theater.dialog': 'Театральный режим: {channel}',
+    'theater.exitShort': 'Выйти',
 
     'reorder.instructions':
       'Чтобы изменить порядок, нажмите пробел на ручке перетаскивания, переместите карточку стрелками и снова нажмите пробел, чтобы закрепить.',
@@ -186,6 +190,10 @@ const messages = {
     'card.connecting': 'Connecting player',
     'card.playerTitle': 'Stream {channel} on {platform}',
     'card.drag': 'Drag {channel} to reorder',
+    'card.theaterEnter': 'Open in theater mode',
+    'card.theaterExit': 'Exit theater mode (Esc)',
+    'theater.dialog': 'Theater mode: {channel}',
+    'theater.exitShort': 'Exit',
 
     'reorder.instructions':
       'To reorder, press space on the drag handle, move the card with the arrow keys, and press space again to drop it.',

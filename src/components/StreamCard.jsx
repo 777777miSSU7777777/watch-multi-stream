@@ -5,6 +5,8 @@ import {
   PLATFORM_META,
 } from '../lib/streams'
 import {
+  CollapseIcon,
+  ExpandIcon,
   ExternalIcon,
   GripIcon,
   KickIcon,
@@ -26,6 +28,8 @@ export function StreamCard({
   onRemove,
   t,
   dragHandleProps,
+  isTheater = false,
+  onToggleTheater,
 }) {
   const [muted, setMuted] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
@@ -77,6 +81,25 @@ export function StreamCard({
         </div>
 
         <div className="stream-card__actions">
+          {onToggleTheater && (
+            <button
+              type="button"
+              className={`icon-button icon-button--theater${
+                isTheater ? ' is-active' : ''
+              }`}
+              onClick={onToggleTheater}
+              aria-label={
+                isTheater ? t('card.theaterExit') : t('card.theaterEnter')
+              }
+              aria-pressed={isTheater}
+              title={
+                isTheater ? t('card.theaterExit') : t('card.theaterEnter')
+              }
+            >
+              {isTheater ? <CollapseIcon /> : <ExpandIcon />}
+            </button>
+          )}
+
           <button
             type="button"
             className={`icon-button icon-button--sound${
