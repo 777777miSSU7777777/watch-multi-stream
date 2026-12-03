@@ -49,6 +49,8 @@ const messages = {
 
     'grid.note':
       'Плееры запускаются без звука. Включите его на нужной карточке.',
+    'grid.reorder':
+      'Перетащите карточку за ручку, чтобы изменить порядок.',
 
     'empty.title': 'Здесь появятся ваши стримы',
     'empty.text':
@@ -90,6 +92,14 @@ const messages = {
     'card.removeTitle': 'Удалить стрим',
     'card.connecting': 'Подключаем плеер',
     'card.playerTitle': 'Стрим {channel} на {platform}',
+    'card.drag': 'Перетащить {channel}, чтобы изменить порядок',
+
+    'reorder.instructions':
+      'Чтобы изменить порядок, нажмите пробел на ручке перетаскивания, переместите карточку стрелками и снова нажмите пробел, чтобы закрепить.',
+    'reorder.pickedUp': 'Взяли {channel}.',
+    'reorder.moved': '{channel}: позиция {position} из {total}.',
+    'reorder.dropped': '{channel} закреплён на позиции {position} из {total}.',
+    'reorder.cancelled': 'Перемещение {channel} отменено.',
   },
   en: {
     'app.title': 'Multistream — Twitch and Kick on one screen',
@@ -134,6 +144,7 @@ const messages = {
 
     'grid.note':
       'Players start muted. Turn on sound on the stream you want to hear.',
+    'grid.reorder': 'Drag a card by its handle to reorder.',
 
     'empty.title': 'Your streams will appear here',
     'empty.text':
@@ -174,6 +185,14 @@ const messages = {
     'card.removeTitle': 'Remove stream',
     'card.connecting': 'Connecting player',
     'card.playerTitle': 'Stream {channel} on {platform}',
+    'card.drag': 'Drag {channel} to reorder',
+
+    'reorder.instructions':
+      'To reorder, press space on the drag handle, move the card with the arrow keys, and press space again to drop it.',
+    'reorder.pickedUp': 'Picked up {channel}.',
+    'reorder.moved': '{channel}: position {position} of {total}.',
+    'reorder.dropped': '{channel} dropped at position {position} of {total}.',
+    'reorder.cancelled': 'Reordering {channel} cancelled.',
   },
 }
 

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AddStreamForm } from './components/AddStreamForm'
-import { StreamCard } from './components/StreamCard'
+import { StreamGrid } from './components/StreamGrid'
 import {
   ChevronUpIcon,
+  GripIcon,
   KickIcon,
   LockIcon,
   PlusIcon,
@@ -21,6 +22,7 @@ import {
 import {
   createStream,
   loadState,
+  reorderStreams,
   resolveColumns,
   sameStream,
   saveState,
@@ -131,6 +133,15 @@ export default function App() {
 
   function handleLayoutChange(nextLayout) {
     setState((current) => ({ ...current, layout: nextLayout }))
+  }
+
+  function handleReorder(activeId, overId) {
+    setState((current) => {
+      const nextStreams = reorderStreams(current.streams, activeId, overId)
+
+      if (nextStreams === current.streams) return current
+      return { ...current, streams: nextStreams }
+    })
   }
 
   function handleLanguageChange(nextLanguage) {
@@ -343,25 +354,25 @@ export default function App() {
             />
           ) : (
             <>
-              <p className="streams-note">
-                <VolumeOffIcon className="streams-note__icon" />
-                {t('grid.note')}
-              </p>
-
-              <div
-                className={`stream-grid stream-grid--${columns}`}
-                style={{ '--grid-columns': columns }}
-              >
-                {streams.map((stream) => (
-                  <StreamCard
-                    key={stream.id}
-                    stream={stream}
-                    parentHost={parentHost}
-                    onRemove={handleRemove}
-                    t={t}
-                  />
-                ))}
+              <div className="streams-notes">
+                <p className="streams-note">
+                  <VolumeOffIcon className="streams-note__icon" />
+                  {t('grid.note')}
+                </p>
+                <p className="streams-note">
+                  <GripIcon className="streams-note__icon" />
+                  {t('grid.reorder')}
+                </p>
               </div>
+
+              <StreamGrid
+                streams={streams}
+                columns={columns}
+                parentHost={parentHost}
+                onRemove={handleRemove}
+                onReorder={handleReorder}
+                t={t}
+              />
             </>
           )}
         </section>

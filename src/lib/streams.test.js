@@ -6,6 +6,7 @@ import {
   getSourceUrl,
   loadState,
   parseStreamInput,
+  reorderStreams,
   resolveColumns,
   saveState,
   STORAGE_KEY,
@@ -196,4 +197,32 @@ test('saveState writes the complete app state', () => {
   } finally {
     globalThis.window = previousWindow
   }
+})
+
+test('reorderStreams moves a stream to a new position', () => {
+  const streams = [
+    { id: 'a', channel: 'alpha' },
+    { id: 'b', channel: 'bravo' },
+    { id: 'c', channel: 'charlie' },
+  ]
+
+  assert.deepEqual(
+    reorderStreams(streams, 'a', 'c').map((stream) => stream.id),
+    ['b', 'c', 'a'],
+  )
+  assert.deepEqual(
+    reorderStreams(streams, 'c', 'a').map((stream) => stream.id),
+    ['c', 'a', 'b'],
+  )
+})
+
+test('reorderStreams keeps the same array for no-op and missing ids', () => {
+  const streams = [
+    { id: 'a', channel: 'alpha' },
+    { id: 'b', channel: 'bravo' },
+  ]
+
+  assert.equal(reorderStreams(streams, 'a', 'a'), streams)
+  assert.equal(reorderStreams(streams, 'a', 'missing'), streams)
+  assert.equal(reorderStreams(streams, 'missing', 'b'), streams)
 })

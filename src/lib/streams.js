@@ -197,6 +197,20 @@ export function sameStream(a, b) {
   return a.platform === b.platform && a.channel === b.channel
 }
 
+export function reorderStreams(streams, activeId, overId) {
+  const oldIndex = streams.findIndex((stream) => stream.id === activeId)
+  const newIndex = streams.findIndex((stream) => stream.id === overId)
+
+  if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) {
+    return streams
+  }
+
+  const next = [...streams]
+  const [moved] = next.splice(oldIndex, 1)
+  next.splice(newIndex, 0, moved)
+  return next
+}
+
 export function resolveColumns(layout, streamCount) {
   if (layout !== 'auto') {
     return Math.min(Math.max(Number(layout) || 1, 1), 4)

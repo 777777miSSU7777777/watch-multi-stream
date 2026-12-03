@@ -6,6 +6,7 @@ import {
 } from '../lib/streams'
 import {
   ExternalIcon,
+  GripIcon,
   KickIcon,
   RefreshIcon,
   TrashIcon,
@@ -19,12 +20,23 @@ const PLATFORM_ICONS = {
   kick: KickIcon,
 }
 
-export function StreamCard({ stream, parentHost, onRemove, t }) {
+export function StreamCard({
+  stream,
+  parentHost,
+  onRemove,
+  t,
+  dragHandleProps,
+}) {
   const [muted, setMuted] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
 
   const meta = PLATFORM_META[stream.platform]
   const PlatformIcon = PLATFORM_ICONS[stream.platform]
+  const {
+    ref: dragHandleRef,
+    attributes: dragHandleAttributes,
+    listeners: dragHandleListeners,
+  } = dragHandleProps ?? {}
   const src = useMemo(
     () => buildEmbedUrl(stream, { muted, parentHost }),
     [stream, muted, parentHost],
@@ -38,6 +50,20 @@ export function StreamCard({ stream, parentHost, onRemove, t }) {
     <article className={`stream-card stream-card--${stream.platform}`}>
       <div className="stream-card__bar">
         <div className="stream-card__identity">
+          {dragHandleProps && (
+            <button
+              ref={dragHandleRef}
+              type="button"
+              className="drag-handle"
+              {...dragHandleAttributes}
+              {...dragHandleListeners}
+              aria-label={t('card.drag', { channel: stream.channel })}
+              title={t('card.drag', { channel: stream.channel })}
+            >
+              <GripIcon />
+            </button>
+          )}
+
           <span
             className="stream-card__platform-icon"
             style={{ '--platform-color': meta.color }}
