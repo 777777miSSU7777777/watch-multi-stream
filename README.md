@@ -99,15 +99,15 @@ npm test
 
 В проекте уже есть workflow [deploy.yml](.github/workflows/deploy.yml). Он запускает тесты, собирает проект и публикует содержимое `dist/` на GitHub Pages.
 
-1. Запушьте изменения в ветку `main` или `master`.
-2. Откройте в репозитории **Settings → Pages**.
-3. В разделе **Build and deployment** выберите **Source: GitHub Actions**.
-4. При необходимости запустите workflow вручную: **Actions → Deploy to GitHub Pages → Run workflow**. Обычный push в `main`/`master` тоже запускает деплой автоматически.
+1. Откройте в репозитории **Settings → Pages**.
+2. В разделе **Build and deployment** выберите **Source: GitHub Actions**. Это нужно сделать один раз вручную.
+3. Запушьте изменения в ветку `main` или `master`. Push запустит workflow автоматически.
+4. При необходимости запустите его вручную: **Actions → Deploy to GitHub Pages → Run workflow**.
 5. После завершения workflow сайт будет доступен по адресу `https://<username>.github.io/<repository>/`.
 
 Сборка использует относительные пути к ассетам (`base: './'` в [vite.config.js](vite.config.js)), поэтому проект работает и в подпапке вида `/watch-multi-stream/`, и на кастомном домене. Для Twitch-плеера домен, на котором открыто приложение, автоматически попадает в параметр `parent`; менять код под каждый домен не нужно. HTTPS на GitHub Pages включён по умолчанию.
 
-> Если шаг деплоя падает с ошибкой доступа к Pages, проверьте, что в настройках репозитория выбран источник **GitHub Actions**.
+> Если workflow падает с ошибкой `Get Pages site failed` / `Not Found`, значит GitHub Pages ещё не включён для репозитория. Откройте **Settings → Pages → Build and deployment**, выберите **Source: GitHub Actions** и перезапустите workflow (**Actions → Deploy to GitHub Pages → Re-run all jobs**). `GITHUB_TOKEN` не может включить Pages автоматически — это нужно сделать один раз вручную.
 
 Для любого другого статического хостинга достаточно собрать проект командой `npm run build` и раздать содержимое `dist/`.
 
