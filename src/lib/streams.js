@@ -86,7 +86,7 @@ export function parseStreamInput(value, fallbackPlatform = 'twitch') {
   const raw = String(value ?? '').trim()
 
   if (!raw) {
-    return { error: 'Введите название канала или ссылку.' }
+    return { error: 'empty' }
   }
 
   const detected = detectPlatform(raw)
@@ -100,12 +100,12 @@ export function parseStreamInput(value, fallbackPlatform = 'twitch') {
     try {
       url = new URL(withProtocol(raw))
     } catch {
-      return { error: 'Не получилось разобрать ссылку. Проверьте адрес.' }
+      return { error: 'invalidUrl' }
     }
 
     const hostPlatform = platformFromHost(url.hostname)
     if (!hostPlatform) {
-      return { error: 'Поддерживаются только ссылки Twitch и Kick.' }
+      return { error: 'unsupported' }
     }
     platform = hostPlatform
 
@@ -119,20 +119,18 @@ export function parseStreamInput(value, fallbackPlatform = 'twitch') {
     }
 
     if (!channel) {
-      return { error: 'В ссылке не найден канал.' }
+      return { error: 'missingChannel' }
     }
 
     if (RESERVED_SEGMENTS[platform]?.has(channel.toLowerCase())) {
-      return { error: 'Нужна ссылка на канал, а не на раздел сайта.' }
+      return { error: 'reserved' }
     }
   } else {
     channel = channel.replace(/^@/, '')
   }
 
   if (!CHANNEL_RE.test(channel)) {
-    return {
-      error: 'Имя канала может содержать только латиницу, цифры и подчёркивание.',
-    }
+    return { error: 'invalidChannel' }
   }
 
   return {
@@ -208,19 +206,6 @@ export function resolveColumns(layout, streamCount) {
   if (streamCount <= 4) return 2
   if (streamCount <= 9) return 3
   return 4
-}
-
-export function pluralizeStreams(count) {
-  const mod10 = count % 10
-  const mod100 = count % 100
-  const word =
-    mod10 === 1 && mod100 !== 11
-      ? 'стрим'
-      : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)
-        ? 'стрима'
-        : 'стримов'
-
-  return `${count} ${word}`
 }
 
 function sanitizeStream(value) {

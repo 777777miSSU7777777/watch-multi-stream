@@ -19,7 +19,7 @@ const PLATFORM_ICONS = {
   kick: KickIcon,
 }
 
-export function StreamCard({ stream, parentHost, onRemove }) {
+export function StreamCard({ stream, parentHost, onRemove, t }) {
   const [muted, setMuted] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
 
@@ -57,9 +57,9 @@ export function StreamCard({ stream, parentHost, onRemove }) {
               muted ? '' : ' is-active'
             }`}
             onClick={() => setMuted((current) => !current)}
-            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+            aria-label={muted ? t('card.soundOn') : t('card.soundOff')}
             aria-pressed={!muted}
-            title={muted ? 'Включить звук' : 'Выключить звук'}
+            title={muted ? t('card.soundOn') : t('card.soundOff')}
           >
             {muted ? <VolumeOffIcon /> : <VolumeOnIcon />}
           </button>
@@ -68,8 +68,8 @@ export function StreamCard({ stream, parentHost, onRemove }) {
             type="button"
             className="icon-button"
             onClick={reloadPlayer}
-            aria-label="Перезагрузить плеер"
-            title="Перезагрузить плеер"
+            aria-label={t('card.reload')}
+            title={t('card.reload')}
           >
             <RefreshIcon />
           </button>
@@ -79,8 +79,11 @@ export function StreamCard({ stream, parentHost, onRemove }) {
             href={getSourceUrl(stream)}
             target="_blank"
             rel="noreferrer"
-            aria-label={`Открыть ${stream.channel} на ${meta.label}`}
-            title={`Открыть на ${meta.label}`}
+            aria-label={t('card.open', {
+              channel: stream.channel,
+              platform: meta.label,
+            })}
+            title={t('card.openTitle', { platform: meta.label })}
           >
             <ExternalIcon />
           </a>
@@ -89,8 +92,8 @@ export function StreamCard({ stream, parentHost, onRemove }) {
             type="button"
             className="icon-button icon-button--danger"
             onClick={() => onRemove(stream.id)}
-            aria-label={`Удалить ${stream.channel}`}
-            title="Удалить стрим"
+            aria-label={t('card.remove', { channel: stream.channel })}
+            title={t('card.removeTitle')}
           >
             <TrashIcon />
           </button>
@@ -105,14 +108,17 @@ export function StreamCard({ stream, parentHost, onRemove }) {
           >
             <PlatformIcon />
           </span>
-          <span>Подключаем плеер</span>
+          <span>{t('card.connecting')}</span>
         </div>
 
         <iframe
           key={`${stream.id}-${muted ? 'muted' : 'sound'}-${reloadToken}`}
           className="player-frame"
           src={src}
-          title={`Стрим ${stream.channel} на ${meta.label}`}
+          title={t('card.playerTitle', {
+            channel: stream.channel,
+            platform: meta.label,
+          })}
           allow="autoplay; fullscreen; picture-in-picture"
           allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AddStreamForm } from './components/AddStreamForm'
 import { StreamCard } from './components/StreamCard'
 import {
@@ -9,23 +9,24 @@ import {
   VolumeOffIcon,
 } from './components/Icons'
 import {
+  createTranslator,
+  formatStreamCount,
+  getLanguageName,
+  LANGUAGES,
+  loadLanguage,
+  saveLanguage,
+} from './i18n'
+import {
   createStream,
   loadState,
-  pluralizeStreams,
   resolveColumns,
   sameStream,
   saveState,
 } from './lib/streams'
 
-const LAYOUT_OPTIONS = [
-  { value: 'auto', label: 'Авто' },
-  { value: '1', label: '1' },
-  { value: '2', label: '2' },
-  { value: '3', label: '3' },
-  { value: '4', label: '4' },
-]
+const LAYOUT_OPTIONS = ['auto', '1', '2', '3', '4']
 
-function EmptyState() {
+function EmptyState({ t }) {
   return (
     <div className="empty-state">
       <div className="empty-visual" aria-hidden="true">
@@ -36,11 +37,8 @@ function EmptyState() {
         </span>
       </div>
 
-      <h2>Здесь появятся ваши стримы</h2>
-      <p>
-        Добавьте канал Twitch или Kick в поле выше. Можно смешивать платформы
-        и смотреть всё параллельно.
-      </p>
+      <h2>{t('empty.title')}</h2>
+      <p>{t('empty.text')}</p>
 
       <div className="empty-platforms" aria-hidden="true">
         <span className="platform-chip platform-chip--twitch">
@@ -59,21 +57,33 @@ function EmptyState() {
 export default function App() {
   const [state, setState] = useState(loadState)
   const [storageAvailable, setStorageAvailable] = useState(true)
+  const [language, setLanguage] = useState(loadLanguage)
 
   const { streams, layout } = state
   const columns = resolveColumns(layout, streams.length)
   const parentHost =
     typeof window !== 'undefined' ? window.location.hostname : ''
+  const t = useMemo(() => createTranslator(language), [language])
 
   useEffect(() => {
     setStorageAvailable(saveState(state))
   }, [state])
 
   useEffect(() => {
+    document.documentElement.lang = language
+    saveLanguage(language)
+  }, [language])
+
+  useEffect(() => {
     document.title = streams.length
-      ? `${pluralizeStreams(streams.length)} · Multistream`
-      : 'Multistream — Twitch и Kick на одном экране'
-  }, [streams.length])
+      ? `${formatStreamCount(language, streams.length)} · Multistream`
+      : t('app.title')
+
+    const description = document.querySelector('meta[name="description"]')
+    if (description) {
+      description.setAttribute('content', t('app.description'))
+    }
+  }, [streams.length, language, t])
 
   function handleAdd(parsed) {
     setState((current) => {
@@ -101,16 +111,19 @@ export default function App() {
   function handleClear() {
     if (!streams.length) return
 
-    const confirmed = window.confirm(
-      'Удалить все стримы из сетки? Настройки раскладки останутся.',
-    )
-    if (!confirmed) return
+    if (!window.confirm(t('clear.confirm'))) return
 
     setState((current) => ({ ...current, streams: [] }))
   }
 
   function handleLayoutChange(nextLayout) {
     setState((current) => ({ ...current, layout: nextLayout }))
+  }
+
+  function handleLanguageChange(nextLanguage) {
+    if (LANGUAGES.includes(nextLanguage) && nextLanguage !== language) {
+      setLanguage(nextLanguage)
+    }
   }
 
   return (
@@ -132,31 +145,58 @@ export default function App() {
             className={`storage-badge${
               storageAvailable ? '' : ' storage-badge--error'
             }`}
+            role="status"
+            aria-label={
+              storageAvailable
+                ? t('storage.available')
+                : t('storage.unavailable')
+            }
             title={
               storageAvailable
-                ? 'Список стримов хранится в localStorage этого браузера'
-                : 'Браузер не разрешил доступ к localStorage'
+                ? t('storage.availableTitle')
+                : t('storage.unavailableTitle')
             }
           >
             <LockIcon className="storage-badge__icon" />
-            <span className="storage-badge__text storage-badge__text--wide">
-              {storageAvailable ? 'Сохраняется локально' : 'Не сохраняется'}
-            </span>
-            <span className="storage-badge__text storage-badge__text--compact">
-              {storageAvailable ? 'Локально' : 'Ошибка'}
+            <span className="storage-badge__text">
+              {storageAvailable
+                ? t('storage.available')
+                : t('storage.unavailable')}
             </span>
           </span>
+
+          <div
+            className="language-switch"
+            role="group"
+            aria-label={t('language.label')}
+          >
+            {LANGUAGES.map((code) => (
+              <button
+                key={code}
+                className={`language-switch__button${
+                  language === code ? ' is-active' : ''
+                }`}
+                type="button"
+                aria-pressed={language === code}
+                aria-label={getLanguageName(code)}
+                title={getLanguageName(code)}
+                onClick={() => handleLanguageChange(code)}
+              >
+                {code.toUpperCase()}
+              </button>
+            ))}
+          </div>
 
           {streams.length > 0 && (
             <button
               className="button button--ghost button--small"
               type="button"
               onClick={handleClear}
-              aria-label="Очистить все стримы"
-              title="Очистить все стримы"
+              aria-label={t('clear.aria')}
+              title={t('clear.aria')}
             >
               <TrashIcon className="button__icon" />
-              <span className="button__label">Очистить</span>
+              <span className="button__label">{t('clear.label')}</span>
             </button>
           )}
         </div>
@@ -167,67 +207,66 @@ export default function App() {
           <div className="hero__copy">
             <p className="eyebrow">
               <span className="eyebrow__dot" />
-              Ваш мультиэкран для стримов
+              {t('hero.eyebrow')}
             </p>
 
             <h1 id="hero-title">
-              Все стримы.
+              {t('hero.title1')}
               <br />
-              <span>Один экран.</span>
+              <span>{t('hero.title2')}</span>
             </h1>
 
-            <p className="hero__lead">
-              Добавляйте каналы Twitch и Kick по ссылке или имени, смотрите их
-              параллельно и переключайте раскладку под себя.
-            </p>
+            <p className="hero__lead">{t('hero.lead')}</p>
 
             <ul className="feature-list">
-              <li>Без аккаунта и регистрации</li>
-              <li>Данные только в вашем браузере</li>
-              <li>До четырёх колонок</li>
+              <li>{t('hero.feature1')}</li>
+              <li>{t('hero.feature2')}</li>
+              <li>{t('hero.feature3')}</li>
             </ul>
           </div>
 
-          <AddStreamForm streams={streams} onAdd={handleAdd} />
+          <AddStreamForm streams={streams} onAdd={handleAdd} t={t} />
         </section>
 
         <section className="streams-section" aria-labelledby="streams-title">
           <div className="section-head">
             <div className="section-head__title">
-              <h2 id="streams-title">Ваша сетка</h2>
+              <h2 id="streams-title">{t('section.title')}</h2>
               <span className="count-pill" aria-live="polite">
                 {streams.length
-                  ? pluralizeStreams(streams.length)
-                  : 'пока пусто'}
+                  ? formatStreamCount(language, streams.length)
+                  : t('count.empty')}
               </span>
             </div>
 
             {streams.length > 0 && (
               <div className="layout-control">
-                <span className="layout-control__label">Колонки</span>
+                <span className="layout-control__label">
+                  {t('layout.label')}
+                </span>
                 <div
                   className="layout-switch"
                   role="group"
-                  aria-label="Количество колонок"
+                  aria-label={t('layout.groupAria')}
                 >
                   {LAYOUT_OPTIONS.map((option) => (
                     <button
-                      key={option.value}
+                      key={option}
                       type="button"
                       className={`layout-switch__button${
-                        layout === option.value ? ' is-active' : ''
+                        layout === option ? ' is-active' : ''
                       }`}
-                      aria-pressed={layout === option.value}
+                      aria-pressed={layout === option}
                       aria-label={
-                        option.value === 'auto'
-                          ? 'Автоматическая раскладка'
-                          : option.value === '1'
-                            ? '1 колонка'
-                            : `${option.label} колонки`
+                        option === 'auto'
+                          ? t('layout.autoAria')
+                          : option === '1'
+                            ? t('layout.oneColumn')
+                            : t('layout.manyColumns', { count: option })
                       }
-                      onClick={() => handleLayoutChange(option.value)}
+                      onClick={() => handleLayoutChange(option)}
                     >
-                      {option.label}
+                      {option === 'auto' ? t('layout.auto') : option}
                     </button>
                   ))}
                 </div>
@@ -236,12 +275,12 @@ export default function App() {
           </div>
 
           {streams.length === 0 ? (
-            <EmptyState />
+            <EmptyState t={t} />
           ) : (
             <>
               <p className="streams-note">
                 <VolumeOffIcon className="streams-note__icon" />
-                Плееры запускаются без звука. Включите его на нужной карточке.
+                {t('grid.note')}
               </p>
 
               <div
@@ -254,6 +293,7 @@ export default function App() {
                     stream={stream}
                     parentHost={parentHost}
                     onRemove={handleRemove}
+                    t={t}
                   />
                 ))}
               </div>

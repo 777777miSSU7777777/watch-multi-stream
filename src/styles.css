@@ -245,10 +245,6 @@ ul {
   color: #8bd779;
 }
 
-.storage-badge__text--compact {
-  display: none;
-}
-
 .storage-badge--error {
   border-color: rgba(255, 111, 126, 0.3);
   color: var(--danger);
@@ -256,6 +252,46 @@ ul {
 
 .storage-badge--error .storage-badge__icon {
   color: var(--danger);
+}
+
+.language-switch {
+  display: flex;
+  height: 34px;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.language-switch__button {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted-soft);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.language-switch__button:hover {
+  color: var(--text);
+}
+
+.language-switch__button.is-active {
+  border-color: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--text);
 }
 
 /* Buttons */
@@ -1230,17 +1266,14 @@ ul {
   }
 
   .storage-badge {
-    height: 32px;
-    padding: 0 9px;
-    font-size: 11px;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+    padding: 0;
   }
 
-  .storage-badge__text--wide {
+  .storage-badge__text {
     display: none;
-  }
-
-  .storage-badge__text--compact {
-    display: inline;
   }
 
   .topbar__actions {
@@ -1428,6 +1461,12 @@ ul {
   .footer {
     width: calc(100% - 32px);
     padding: 18px 0 22px;
+  }
+}
+
+@media (max-width: 340px) {
+  .storage-badge {
+    display: none;
   }
 }
 

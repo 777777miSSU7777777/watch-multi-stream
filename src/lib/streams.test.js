@@ -5,7 +5,6 @@ import {
   detectPlatform,
   getSourceUrl,
   parseStreamInput,
-  pluralizeStreams,
   resolveColumns,
 } from './streams.js'
 
@@ -38,16 +37,13 @@ test('parseStreamInput detects the platform from a URL', () => {
 test('parseStreamInput rejects unsupported and non-channel URLs', () => {
   assert.equal(
     parseStreamInput('https://youtube.com/watch?v=1').error,
-    'Поддерживаются только ссылки Twitch и Kick.',
+    'unsupported',
   )
   assert.equal(
     parseStreamInput('https://twitch.tv/videos/123').error,
-    'Нужна ссылка на канал, а не на раздел сайта.',
+    'reserved',
   )
-  assert.equal(
-    parseStreamInput('twitch.tv/directory').error,
-    'Нужна ссылка на канал, а не на раздел сайта.',
-  )
+  assert.equal(parseStreamInput('twitch.tv/directory').error, 'reserved')
   assert.ok(parseStreamInput('bad channel!', 'kick').error)
   assert.ok(parseStreamInput('', 'kick').error)
 })
@@ -111,12 +107,4 @@ test('resolveColumns uses a balanced auto layout', () => {
   assert.equal(resolveColumns('auto', 5), 3)
   assert.equal(resolveColumns('auto', 10), 4)
   assert.equal(resolveColumns('3', 2), 3)
-})
-
-test('pluralizeStreams uses Russian plural forms', () => {
-  assert.equal(pluralizeStreams(1), '1 стрим')
-  assert.equal(pluralizeStreams(2), '2 стрима')
-  assert.equal(pluralizeStreams(5), '5 стримов')
-  assert.equal(pluralizeStreams(11), '11 стримов')
-  assert.equal(pluralizeStreams(21), '21 стрим')
 })

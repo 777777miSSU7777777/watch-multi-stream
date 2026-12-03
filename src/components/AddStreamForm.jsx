@@ -18,10 +18,10 @@ const PLATFORM_ICONS = {
   kick: KickIcon,
 }
 
-export function AddStreamForm({ streams, onAdd }) {
+export function AddStreamForm({ streams, onAdd, t }) {
   const [platform, setPlatform] = useState('twitch')
   const [value, setValue] = useState('')
-  const [error, setError] = useState('')
+  const [error, setError] = useState(null)
   const inputRef = useRef(null)
   const inputId = useId()
   const messageId = useId()
@@ -31,7 +31,7 @@ export function AddStreamForm({ streams, onAdd }) {
     const nextValue = event.target.value
     setValue(nextValue)
 
-    if (error) setError('')
+    if (error) setError(null)
 
     const detected = detectPlatform(nextValue)
     if (detected && detected !== platform) {
@@ -51,7 +51,7 @@ export function AddStreamForm({ streams, onAdd }) {
     }
 
     setPlatform(nextPlatform)
-    setError('')
+    setError(null)
     inputRef.current?.focus()
   }
 
@@ -60,20 +60,23 @@ export function AddStreamForm({ streams, onAdd }) {
 
     const parsed = parseStreamInput(value, platform)
     if (parsed.error) {
-      setError(parsed.error)
+      setError({ key: `error.${parsed.error}` })
       inputRef.current?.focus()
       return
     }
 
     if (streams.some((stream) => sameStream(stream, parsed))) {
-      setError(`Канал ${parsed.channel} уже есть в сетке.`)
+      setError({
+        key: 'form.duplicate',
+        values: { channel: parsed.channel },
+      })
       inputRef.current?.select()
       return
     }
 
     onAdd(parsed)
     setValue('')
-    setError('')
+    setError(null)
     inputRef.current?.focus()
   }
 
@@ -81,14 +84,14 @@ export function AddStreamForm({ streams, onAdd }) {
     <form className="add-card" onSubmit={handleSubmit} noValidate>
       <div className="add-card__head">
         <div>
-          <h2>Добавить стрим</h2>
-          <p>Ссылка или имя канала</p>
+          <h2>{t('form.title')}</h2>
+          <p>{t('form.subtitle')}</p>
         </div>
 
         <div
           className="platform-tabs"
           role="group"
-          aria-label="Платформа для имени канала"
+          aria-label={t('form.platformGroupAria')}
         >
           {Object.entries(PLATFORM_META).map(([key, item]) => {
             const PlatformIcon = PLATFORM_ICONS[key]
@@ -113,7 +116,7 @@ export function AddStreamForm({ streams, onAdd }) {
 
       <div className={`stream-input${error ? ' stream-input--error' : ''}`}>
         <label className="sr-only" htmlFor={inputId}>
-          Канал или ссылка на стрим
+          {t('form.inputLabel')}
         </label>
         <LinkIcon className="stream-input__icon" />
         <input
@@ -137,17 +140,19 @@ export function AddStreamForm({ streams, onAdd }) {
         className={`add-card__message${error ? ' add-card__message--error' : ''}`}
         role={error ? 'alert' : undefined}
       >
-        {error || `Вставьте ссылку с ${meta.host} или введите имя канала.`}
+        {error
+          ? t(error.key, error.values)
+          : t('form.hint', { host: meta.host })}
       </p>
 
       <div className="add-card__actions">
         <span className="local-hint">
           <LockIcon className="local-hint__icon" />
-          Без аккаунта
+          {t('form.noAccount')}
         </span>
 
         <button className="button button--primary" type="submit">
-          Добавить
+          {t('form.submit')}
           <PlusIcon className="button__icon" />
         </button>
       </div>
