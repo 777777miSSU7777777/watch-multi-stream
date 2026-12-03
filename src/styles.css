@@ -22,6 +22,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   min-width: 320px;
   scroll-behavior: smooth;
@@ -411,6 +415,15 @@ ul {
   margin-top: 20px;
 }
 
+.app--top-hidden .main {
+  padding-top: 24px;
+}
+
+.app--top-hidden .streams-section {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .eyebrow {
   display: inline-flex;
   align-items: center;
@@ -706,6 +719,62 @@ ul {
   min-width: 0;
   align-items: center;
   gap: 12px;
+}
+
+.section-head__actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.panel-toggle {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 150ms ease,
+    background 150ms ease,
+    border-color 150ms ease;
+}
+
+.panel-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text);
+}
+
+.panel-toggle--accent {
+  border-color: rgba(169, 112, 255, 0.3);
+  background: rgba(145, 70, 255, 0.14);
+  color: #d9c7ff;
+}
+
+.panel-toggle--accent:hover {
+  border-color: rgba(169, 112, 255, 0.46);
+  background: rgba(145, 70, 255, 0.22);
+  color: #fff;
+}
+
+.panel-toggle__icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+}
+
+.panel-toggle__label--short {
+  display: none;
 }
 
 .section-head h2 {
@@ -1128,6 +1197,14 @@ ul {
   line-height: 1.65;
 }
 
+.empty-state__action {
+  margin-top: 22px;
+}
+
+.empty-state .button--primary {
+  width: auto;
+}
+
 .empty-platforms {
   display: flex;
   gap: 8px;
@@ -1303,6 +1380,10 @@ ul {
     padding-top: 24px;
   }
 
+  .app--top-hidden .main {
+    padding-top: 18px;
+  }
+
   .app--has-streams .hero {
     gap: 26px;
     padding: 0 0 38px;
@@ -1369,6 +1450,7 @@ ul {
 
   .section-head {
     align-items: flex-start;
+    gap: 12px;
     margin-bottom: 14px;
   }
 
@@ -1471,6 +1553,18 @@ ul {
 }
 
 @media (max-width: 380px) {
+  .panel-toggle {
+    padding: 0 8px;
+  }
+
+  .panel-toggle__label--full {
+    display: none;
+  }
+
+  .panel-toggle__label--short {
+    display: inline;
+  }
+
   .platform-tab {
     padding: 0 8px;
   }

@@ -4,8 +4,11 @@ import {
   buildEmbedUrl,
   detectPlatform,
   getSourceUrl,
+  loadState,
   parseStreamInput,
   resolveColumns,
+  saveState,
+  STORAGE_KEY,
 } from './streams.js'
 
 test('parseStreamInput normalizes channel names', () => {
@@ -107,4 +110,90 @@ test('resolveColumns uses a balanced auto layout', () => {
   assert.equal(resolveColumns('auto', 5), 3)
   assert.equal(resolveColumns('auto', 10), 4)
   assert.equal(resolveColumns('3', 2), 3)
+})
+
+test('loadState restores saved layout and top-panel visibility', () => {
+  const previousWindow = globalThis.window
+  globalThis.window = {
+    localStorage: {
+      getItem: () =>
+        JSON.stringify({
+          version: 1,
+          layout: '3',
+          topPanelHidden: true,
+          streams: [
+            {
+              id: 'a',
+              platform: 'twitch',
+              channel: 'xqc',
+              addedAt: 1,
+            },
+          ],
+        }),
+    },
+  }
+
+  try {
+    const state = loadState()
+    assert.equal(state.layout, '3')
+    assert.equal(state.topPanelHidden, true)
+    assert.equal(state.streams.length, 1)
+  } finally {
+    globalThis.window = previousWindow
+  }
+})
+
+test('loadState keeps old saved data compatible', () => {
+  const previousWindow = globalThis.window
+  globalThis.window = {
+    localStorage: {
+      getItem: () =>
+        JSON.stringify({
+          version: 1,
+          layout: '2',
+          streams: [
+            {
+              id: 'a',
+              platform: 'kick',
+              channel: 'xqc',
+              addedAt: 1,
+            },
+          ],
+        }),
+    },
+  }
+
+  try {
+    const state = loadState()
+    assert.equal(state.layout, '2')
+    assert.equal(state.topPanelHidden, false)
+  } finally {
+    globalThis.window = previousWindow
+  }
+})
+
+test('saveState writes the complete app state', () => {
+  const previousWindow = globalThis.window
+  let saved = null
+  globalThis.window = {
+    localStorage: {
+      setItem: (key, value) => {
+        assert.equal(key, STORAGE_KEY)
+        saved = JSON.parse(value)
+      },
+    },
+  }
+
+  try {
+    const state = {
+      version: 1,
+      streams: [],
+      layout: 'auto',
+      topPanelHidden: true,
+    }
+    assert.equal(saveState(state), true)
+    assert.deepEqual(saved, state)
+  } finally {
+    globalThis.window = previousWindow
+  }
 })

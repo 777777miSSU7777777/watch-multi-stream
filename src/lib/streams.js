@@ -229,7 +229,12 @@ function sanitizeStream(value) {
 }
 
 export function loadState() {
-  const fallback = { version: 1, streams: [], layout: 'auto' }
+  const fallback = {
+    version: 1,
+    streams: [],
+    layout: 'auto',
+    topPanelHidden: false,
+  }
 
   if (typeof window === 'undefined') return fallback
 
@@ -257,6 +262,7 @@ export function loadState() {
       version: 1,
       streams,
       layout: LAYOUTS.includes(parsed?.layout) ? parsed.layout : 'auto',
+      topPanelHidden: parsed?.topPanelHidden === true,
     }
   } catch {
     return fallback

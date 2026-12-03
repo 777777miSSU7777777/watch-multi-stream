@@ -40,6 +40,14 @@ export function PlusIcon({ className }) {
   )
 }
 
+export function ChevronUpIcon({ className }) {
+  return (
+    <Icon className={className}>
+      <path d="m6 15 6-6 6 6" />
+    </Icon>
+  )
+}
+
 export function LinkIcon({ className }) {
   return (
     <Icon className={className}>

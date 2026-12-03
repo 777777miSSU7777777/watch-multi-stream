@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react'
 import { AddStreamForm } from './components/AddStreamForm'
 import { StreamCard } from './components/StreamCard'
 import {
+  ChevronUpIcon,
   KickIcon,
   LockIcon,
+  PlusIcon,
   TrashIcon,
   TwitchIcon,
   VolumeOffIcon,
@@ -26,7 +28,7 @@ import {
 
 const LAYOUT_OPTIONS = ['auto', '1', '2', '3', '4']
 
-function EmptyState({ t }) {
+function EmptyState({ t, topPanelHidden, onShowPanel }) {
   return (
     <div className="empty-state">
       <div className="empty-visual" aria-hidden="true">
@@ -38,7 +40,18 @@ function EmptyState({ t }) {
       </div>
 
       <h2>{t('empty.title')}</h2>
-      <p>{t('empty.text')}</p>
+      <p>{topPanelHidden ? t('empty.textHidden') : t('empty.text')}</p>
+
+      {topPanelHidden && (
+        <button
+          type="button"
+          className="button button--primary empty-state__action"
+          onClick={onShowPanel}
+        >
+          <PlusIcon className="button__icon" />
+          {t('panel.show')}
+        </button>
+      )}
 
       <div className="empty-platforms" aria-hidden="true">
         <span className="platform-chip platform-chip--twitch">
@@ -59,7 +72,7 @@ export default function App() {
   const [storageAvailable, setStorageAvailable] = useState(true)
   const [language, setLanguage] = useState(loadLanguage)
 
-  const { streams, layout } = state
+  const { streams, layout, topPanelHidden = false } = state
   const columns = resolveColumns(layout, streams.length)
   const parentHost =
     typeof window !== 'undefined' ? window.location.hostname : ''
@@ -126,8 +139,19 @@ export default function App() {
     }
   }
 
+  function handleTogglePanel() {
+    setState((current) => ({
+      ...current,
+      topPanelHidden: !current.topPanelHidden,
+    }))
+  }
+
   return (
-    <div className={`app${streams.length > 0 ? ' app--has-streams' : ''}`}>
+    <div
+      className={`app${streams.length > 0 ? ' app--has-streams' : ''}${
+        topPanelHidden ? ' app--top-hidden' : ''
+      }`}
+    >
       <header className="topbar">
         <div className="brand">
           <span className="brand__mark" aria-hidden="true">
@@ -203,7 +227,12 @@ export default function App() {
       </header>
 
       <main className="main">
-        <section className="hero" aria-labelledby="hero-title">
+        <section
+          className="hero"
+          id="add-panel"
+          aria-labelledby="hero-title"
+          hidden={topPanelHidden}
+        >
           <div className="hero__copy">
             <p className="eyebrow">
               <span className="eyebrow__dot" />
@@ -239,43 +268,79 @@ export default function App() {
               </span>
             </div>
 
-            {streams.length > 0 && (
-              <div className="layout-control">
-                <span className="layout-control__label">
-                  {t('layout.label')}
+            <div className="section-head__actions">
+              <button
+                type="button"
+                className={`panel-toggle${
+                  topPanelHidden ? ' panel-toggle--accent' : ''
+                }`}
+                aria-expanded={!topPanelHidden}
+                aria-controls="add-panel"
+                aria-label={
+                  topPanelHidden ? t('panel.showAria') : t('panel.hideAria')
+                }
+                title={
+                  topPanelHidden ? t('panel.showAria') : t('panel.hideAria')
+                }
+                onClick={handleTogglePanel}
+              >
+                {topPanelHidden ? (
+                  <PlusIcon className="panel-toggle__icon" />
+                ) : (
+                  <ChevronUpIcon className="panel-toggle__icon" />
+                )}
+                <span className="panel-toggle__label panel-toggle__label--full">
+                  {topPanelHidden ? t('panel.show') : t('panel.hide')}
                 </span>
-                <div
-                  className="layout-switch"
-                  role="group"
-                  aria-label={t('layout.groupAria')}
-                >
-                  {LAYOUT_OPTIONS.map((option) => (
-                    <button
-                      key={option}
-                      type="button"
-                      className={`layout-switch__button${
-                        layout === option ? ' is-active' : ''
-                      }`}
-                      aria-pressed={layout === option}
-                      aria-label={
-                        option === 'auto'
-                          ? t('layout.autoAria')
-                          : option === '1'
-                            ? t('layout.oneColumn')
-                            : t('layout.manyColumns', { count: option })
-                      }
-                      onClick={() => handleLayoutChange(option)}
-                    >
-                      {option === 'auto' ? t('layout.auto') : option}
-                    </button>
-                  ))}
+                <span className="panel-toggle__label panel-toggle__label--short">
+                  {topPanelHidden
+                    ? t('panel.showShort')
+                    : t('panel.hideShort')}
+                </span>
+              </button>
+
+              {streams.length > 0 && (
+                <div className="layout-control">
+                  <span className="layout-control__label">
+                    {t('layout.label')}
+                  </span>
+                  <div
+                    className="layout-switch"
+                    role="group"
+                    aria-label={t('layout.groupAria')}
+                  >
+                    {LAYOUT_OPTIONS.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        className={`layout-switch__button${
+                          layout === option ? ' is-active' : ''
+                        }`}
+                        aria-pressed={layout === option}
+                        aria-label={
+                          option === 'auto'
+                            ? t('layout.autoAria')
+                            : option === '1'
+                              ? t('layout.oneColumn')
+                              : t('layout.manyColumns', { count: option })
+                        }
+                        onClick={() => handleLayoutChange(option)}
+                      >
+                        {option === 'auto' ? t('layout.auto') : option}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           {streams.length === 0 ? (
-            <EmptyState t={t} />
+            <EmptyState
+              t={t}
+              topPanelHidden={topPanelHidden}
+              onShowPanel={handleTogglePanel}
+            />
           ) : (
             <>
               <p className="streams-note">

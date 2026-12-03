@@ -53,6 +53,15 @@ const messages = {
     'empty.title': 'Здесь появятся ваши стримы',
     'empty.text':
       'Добавьте канал Twitch или Kick в поле выше. Можно смешивать платформы и смотреть всё параллельно.',
+    'empty.textHidden':
+      'Откройте форму добавления, чтобы добавить первый канал.',
+
+    'panel.hide': 'Скрыть панель',
+    'panel.hideShort': 'Скрыть',
+    'panel.show': 'Добавить стрим',
+    'panel.showShort': 'Добавить',
+    'panel.hideAria': 'Скрыть верхнюю панель с добавлением стримов',
+    'panel.showAria': 'Показать верхнюю панель с добавлением стримов',
 
     'form.title': 'Добавить стрим',
     'form.subtitle': 'Ссылка или имя канала',
@@ -129,6 +138,15 @@ const messages = {
     'empty.title': 'Your streams will appear here',
     'empty.text':
       'Add a Twitch or Kick channel above. Mix platforms and watch everything at once.',
+    'empty.textHidden':
+      'Open the add-stream form to add your first channel.',
+
+    'panel.hide': 'Hide panel',
+    'panel.hideShort': 'Hide',
+    'panel.show': 'Add stream',
+    'panel.showShort': 'Add',
+    'panel.hideAria': 'Hide the add-stream panel',
+    'panel.showAria': 'Show the add-stream panel',
 
     'form.title': 'Add a stream',
     'form.subtitle': 'Link or channel name',
