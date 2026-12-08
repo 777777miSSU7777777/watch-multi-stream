@@ -24,6 +24,36 @@ const messages = {
     'clear.confirm':
       'Удалить все стримы из сетки? Настройки раскладки останутся.',
 
+    'transfer.openLabel': 'Код',
+    'transfer.openAria': 'Экспорт и импорт конфигурации',
+    'transfer.title': 'Экспорт и импорт',
+    'transfer.subtitle':
+      'Перенесите сетку и настройки на другое устройство с помощью кода.',
+    'transfer.exportTitle': 'Ваш код',
+    'transfer.exportHint':
+      'Скопируйте код. В нём сохранены стримы, их порядок, звук, раскладка, верхняя панель и язык.',
+    'transfer.exportAria': 'Код конфигурации для экспорта',
+    'transfer.copy': 'Скопировать',
+    'transfer.copied': 'Скопировано',
+    'transfer.copiedHint': 'Код скопирован в буфер обмена.',
+    'transfer.copyFailed':
+      'Не удалось скопировать. Выделите код и скопируйте вручную.',
+    'transfer.importTitle': 'Вставьте код',
+    'transfer.importHint':
+      'Импорт заменит текущую сетку, раскладку, верхнюю панель и язык.',
+    'transfer.importPlaceholder': 'Вставьте код сюда',
+    'transfer.importAria': 'Код конфигурации для импорта',
+    'transfer.import': 'Импортировать',
+    'transfer.imported': 'Готово. В сетке: {count}.',
+    'transfer.errorEmpty': 'Вставьте код.',
+    'transfer.errorInvalid':
+      'Не удалось прочитать код. Проверьте, что он скопирован целиком.',
+    'transfer.errorVersion':
+      'Код создан в более новой версии приложения. Обновите страницу.',
+    'transfer.confirm':
+      'Импортировать эту конфигурацию? Текущая сетка, раскладка, верхняя панель и язык будут заменены.',
+    'transfer.close': 'Закрыть',
+
     'hero.eyebrow': 'Ваш мультиэкран для стримов',
     'hero.title1': 'Все стримы.',
     'hero.title2': 'Один экран.',
@@ -122,6 +152,35 @@ const messages = {
     'clear.aria': 'Remove all streams',
     'clear.confirm':
       'Remove all streams from the grid? Your layout settings will stay.',
+
+    'transfer.openLabel': 'Code',
+    'transfer.openAria': 'Export and import configuration',
+    'transfer.title': 'Export and import',
+    'transfer.subtitle':
+      'Move your grid and settings to another device with a code.',
+    'transfer.exportTitle': 'Your code',
+    'transfer.exportHint':
+      'Copy the code. It keeps your streams, their order, sound, layout, top panel, and language.',
+    'transfer.exportAria': 'Configuration code to export',
+    'transfer.copy': 'Copy',
+    'transfer.copied': 'Copied',
+    'transfer.copiedHint': 'Code copied to the clipboard.',
+    'transfer.copyFailed': "Couldn't copy. Select the code and copy it manually.",
+    'transfer.importTitle': 'Paste a code',
+    'transfer.importHint':
+      'Importing replaces your current grid, layout, top panel, and language.',
+    'transfer.importPlaceholder': 'Paste the code here',
+    'transfer.importAria': 'Configuration code to import',
+    'transfer.import': 'Import',
+    'transfer.imported': 'Done. Your grid: {count}.',
+    'transfer.errorEmpty': 'Paste a code.',
+    'transfer.errorInvalid':
+      "Couldn't read that code. Check that it was copied completely.",
+    'transfer.errorVersion':
+      'This code comes from a newer app version. Reload the page.',
+    'transfer.confirm':
+      'Import this configuration? Your current grid, layout, top panel, and language will be replaced.',
+    'transfer.close': 'Close',
 
     'hero.eyebrow': 'Your multi-stream screen',
     'hero.title1': 'Every stream.',

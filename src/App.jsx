@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AddStreamForm } from './components/AddStreamForm'
+import { ConfigTransferDialog } from './components/ConfigTransferDialog'
 import { StreamGrid } from './components/StreamGrid'
 import {
   ChevronUpIcon,
+  CodeIcon,
   GripIcon,
   KickIcon,
   LockIcon,
@@ -73,6 +75,7 @@ export default function App() {
   const [state, setState] = useState(loadState)
   const [storageAvailable, setStorageAvailable] = useState(true)
   const [language, setLanguage] = useState(loadLanguage)
+  const [transferOpen, setTransferOpen] = useState(false)
 
   const { streams, layout, topPanelHidden = false } = state
   const columns = resolveColumns(layout, streams.length)
@@ -166,6 +169,18 @@ export default function App() {
       ...current,
       topPanelHidden: !current.topPanelHidden,
     }))
+  }
+
+  function handleImport(imported) {
+    setState(imported.state)
+
+    if (
+      imported.language &&
+      LANGUAGES.includes(imported.language) &&
+      imported.language !== language
+    ) {
+      setLanguage(imported.language)
+    }
   }
 
   return (
@@ -293,6 +308,20 @@ export default function App() {
             <div className="section-head__actions">
               <button
                 type="button"
+                className="panel-toggle code-trigger"
+                aria-haspopup="dialog"
+                aria-label={t('transfer.openAria')}
+                title={t('transfer.openAria')}
+                onClick={() => setTransferOpen(true)}
+              >
+                <CodeIcon className="panel-toggle__icon" />
+                <span className="panel-toggle__label code-trigger__label">
+                  {t('transfer.openLabel')}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 className={`panel-toggle${
                   topPanelHidden ? ' panel-toggle--accent' : ''
                 }`}
@@ -397,6 +426,16 @@ export default function App() {
         <span className="footer__dot" />
         <span>localStorage</span>
       </footer>
+
+      {transferOpen && (
+        <ConfigTransferDialog
+          state={state}
+          language={language}
+          onClose={() => setTransferOpen(false)}
+          onImport={handleImport}
+          t={t}
+        />
+      )}
     </div>
   )
 }

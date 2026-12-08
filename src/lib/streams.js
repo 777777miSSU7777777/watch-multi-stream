@@ -244,44 +244,45 @@ function sanitizeStream(value) {
   }
 }
 
-export function loadState() {
-  const fallback = {
-    version: 1,
-    streams: [],
-    layout: 'auto',
-    topPanelHidden: false,
+/**
+ * Turns untrusted saved data into a safe app state: unknown streams are
+ * dropped, duplicates are collapsed and invalid options fall back to defaults.
+ */
+export function normalizeState(value) {
+  const parsed = value && typeof value === 'object' ? value : null
+  const seen = new Set()
+  const streams = []
+
+  if (Array.isArray(parsed?.streams)) {
+    for (const item of parsed.streams) {
+      const stream = sanitizeStream(item)
+      if (!stream) continue
+
+      const key = `${stream.platform}:${stream.channel}`
+      if (seen.has(key)) continue
+      seen.add(key)
+      streams.push(stream)
+    }
   }
 
-  if (typeof window === 'undefined') return fallback
+  return {
+    version: 1,
+    streams,
+    layout: LAYOUTS.includes(parsed?.layout) ? parsed.layout : 'auto',
+    topPanelHidden: parsed?.topPanelHidden === true,
+  }
+}
+
+export function loadState() {
+  if (typeof window === 'undefined') return normalizeState(null)
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return fallback
+    if (!raw) return normalizeState(null)
 
-    const parsed = JSON.parse(raw)
-    const seen = new Set()
-    const streams = []
-
-    if (Array.isArray(parsed?.streams)) {
-      for (const item of parsed.streams) {
-        const stream = sanitizeStream(item)
-        if (!stream) continue
-
-        const key = `${stream.platform}:${stream.channel}`
-        if (seen.has(key)) continue
-        seen.add(key)
-        streams.push(stream)
-      }
-    }
-
-    return {
-      version: 1,
-      streams,
-      layout: LAYOUTS.includes(parsed?.layout) ? parsed.layout : 'auto',
-      topPanelHidden: parsed?.topPanelHidden === true,
-    }
+    return normalizeState(JSON.parse(raw))
   } catch {
-    return fallback
+    return normalizeState(null)
   }
 }
 
