@@ -34,6 +34,7 @@ function SortableStreamCard({
   stream,
   parentHost,
   onRemove,
+  onToggleMuted,
   t,
   isTheater,
   onToggleTheater,
@@ -95,6 +96,7 @@ function SortableStreamCard({
         stream={stream}
         parentHost={parentHost}
         onRemove={onRemove}
+        onToggleMuted={onToggleMuted}
         t={t}
         isTheater={isTheater}
         onToggleTheater={onToggleTheater}
@@ -147,6 +149,7 @@ export function StreamGrid({
   parentHost,
   onRemove,
   onReorder,
+  onToggleMuted,
   t,
 }) {
   const [activeId, setActiveId] = useState(null)
@@ -354,6 +357,7 @@ export function StreamGrid({
               stream={stream}
               parentHost={parentHost}
               onRemove={onRemove}
+              onToggleMuted={onToggleMuted}
               t={t}
               isTheater={theaterId === stream.id}
               onToggleTheater={() => handleToggleTheater(stream.id)}

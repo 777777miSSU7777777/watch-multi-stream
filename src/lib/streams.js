@@ -189,6 +189,7 @@ export function createStream(platform, channel) {
         : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`,
     platform,
     channel,
+    muted: true,
     addedAt: Date.now(),
   }
 }
@@ -238,6 +239,7 @@ function sanitizeStream(value) {
         : `${platform}-${channel}`,
     platform,
     channel,
+    muted: value.muted !== false,
     addedAt: Number.isFinite(value.addedAt) ? value.addedAt : Date.now(),
   }
 }

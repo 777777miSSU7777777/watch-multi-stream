@@ -16,6 +16,7 @@ import {
   VolumeOffIcon,
   VolumeOnIcon,
 } from './Icons'
+import { MemoizedPlayerFrame } from './PlayerFrame'
 
 const PLATFORM_ICONS = {
   twitch: TwitchIcon,
@@ -26,13 +27,14 @@ export function StreamCard({
   stream,
   parentHost,
   onRemove,
+  onToggleMuted,
   t,
   dragHandleProps,
   isTheater = false,
   onToggleTheater,
 }) {
-  const [muted, setMuted] = useState(true)
   const [reloadToken, setReloadToken] = useState(0)
+  const muted = stream.muted ?? true
 
   const meta = PLATFORM_META[stream.platform]
   const PlatformIcon = PLATFORM_ICONS[stream.platform]
@@ -105,7 +107,7 @@ export function StreamCard({
             className={`icon-button icon-button--sound${
               muted ? '' : ' is-active'
             }`}
-            onClick={() => setMuted((current) => !current)}
+            onClick={() => onToggleMuted(stream.id)}
             aria-label={muted ? t('card.soundOn') : t('card.soundOff')}
             aria-pressed={!muted}
             title={muted ? t('card.soundOn') : t('card.soundOff')}
@@ -149,30 +151,16 @@ export function StreamCard({
         </div>
       </div>
 
-      <div className="player-shell">
-        <div className="player-placeholder" aria-hidden="true">
-          <span
-            className="player-placeholder__icon"
-            style={{ '--platform-color': meta.color }}
-          >
-            <PlatformIcon />
-          </span>
-          <span>{t('card.connecting')}</span>
-        </div>
-
-        <iframe
-          key={`${stream.id}-${muted ? 'muted' : 'sound'}-${reloadToken}`}
-          className="player-frame"
-          src={src}
-          title={t('card.playerTitle', {
-            channel: stream.channel,
-            platform: meta.label,
-          })}
-          allow="autoplay; fullscreen; picture-in-picture"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      </div>
+      <MemoizedPlayerFrame
+        src={src}
+        title={t('card.playerTitle', {
+          channel: stream.channel,
+          platform: meta.label,
+        })}
+        iframeKey={`${stream.id}-${muted ? 'muted' : 'sound'}-${reloadToken}`}
+        platform={stream.platform}
+        connectingLabel={t('card.connecting')}
+      />
     </article>
   )
 }

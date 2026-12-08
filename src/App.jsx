@@ -123,6 +123,17 @@ export default function App() {
     }))
   }
 
+  function handleToggleMuted(id) {
+    setState((current) => ({
+      ...current,
+      streams: current.streams.map((stream) =>
+        stream.id === id
+          ? { ...stream, muted: !(stream.muted ?? true) }
+          : stream,
+      ),
+    }))
+  }
+
   function handleClear() {
     if (!streams.length) return
 
@@ -371,6 +382,7 @@ export default function App() {
                 parentHost={parentHost}
                 onRemove={handleRemove}
                 onReorder={handleReorder}
+                onToggleMuted={handleToggleMuted}
                 t={t}
               />
             </>

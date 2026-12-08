@@ -226,3 +226,39 @@ test('reorderStreams keeps the same array for no-op and missing ids', () => {
   assert.equal(reorderStreams(streams, 'a', 'missing'), streams)
   assert.equal(reorderStreams(streams, 'missing', 'b'), streams)
 })
+
+test('loadState restores per-stream mute preferences', () => {
+  const previousWindow = globalThis.window
+  globalThis.window = {
+    localStorage: {
+      getItem: () =>
+        JSON.stringify({
+          version: 1,
+          layout: '2',
+          streams: [
+            {
+              id: 'a',
+              platform: 'twitch',
+              channel: 'alpha',
+              muted: false,
+              addedAt: 1,
+            },
+            {
+              id: 'b',
+              platform: 'kick',
+              channel: 'bravo',
+              addedAt: 2,
+            },
+          ],
+        }),
+    },
+  }
+
+  try {
+    const state = loadState()
+    assert.equal(state.streams[0].muted, false)
+    assert.equal(state.streams[1].muted, true)
+  } finally {
+    globalThis.window = previousWindow
+  }
+})
